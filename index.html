@@ -345,6 +345,28 @@
     display: block;
     object-fit: contain;
   }
+
+  /* Smart TV / D-pad Remote Navigation & 10-foot UI */
+  :focus-visible {
+    outline: 4px solid #0055a4 !important;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.92), 0 10px 24px rgba(0, 85, 164, 0.45) !important;
+    transform: scale(1.02);
+    z-index: 5;
+    position: relative;
+  }
+  @media (min-width: 1100px) and (orientation: landscape) {
+    body { font-size: 17px; }
+    main {
+      width: min(1760px, calc(100% - 48px));
+      grid-template-columns: minmax(0, 1.85fr) minmax(380px, 0.95fr);
+      gap: 24px;
+    }
+    button { padding: 14px 22px; font-size: 16px; border-radius: 14px; }
+    input[type=url], input[type=search], select { padding: 14px 16px; font-size: 16px; border-radius: 13px; }
+    .channel { padding: 14px 16px; font-size: 16px; }
+    #channels { max-height: 620px; }
+  }
 </style>
 </head>
 <body>
@@ -713,5 +735,18 @@
   updateFavCount();
 })();
 </script>
+
+<script>
+(() => {
+  // Basic TV remote / keyboard D-pad helper for channel list & fullscreen toggle
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'f' || e.key === 'F') {
+      const vid = document.getElementById('video');
+      if (vid && vid.requestFullscreen) vid.requestFullscreen().catch(() => {});
+    }
+  });
+})();
+</script>
+
 </body>
 </html>

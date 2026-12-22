@@ -14,7 +14,8 @@
   },
   "devDependencies": {
     "electron": "^35.0.0",
-    "electron-builder": "^26.0.12"
+    "electron-builder": "^26.0.12",
+    "@capacitor/cli": "^6.1.2"
   },
   "build": {
     "appId": "com.salama.iptvpro",
@@ -49,5 +50,9 @@
       "executableName": "salama-iptv-pro",
       "syncDesktopName": true
     }
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
   }
 }
