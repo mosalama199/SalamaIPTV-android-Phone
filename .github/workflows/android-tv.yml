@@ -1,0 +1,81 @@
+name: Build Android TV APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-android-tv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Capacitor Android
+        run: |
+          npm install --no-save @capacitor/core@6.1.2 @capacitor/cli@6.1.2 @capacitor/android@6.1.2
+          npx cap add android
+          npx cap sync android
+
+      - name: Configure Android TV (Leanback) Manifest & Banner
+        run: |
+          python3 - <<'PY'
+          import pathlib, shutil
+
+          manifest_path = pathlib.Path('android/app/src/main/AndroidManifest.xml')
+          xml = manifest_path.read_text(encoding='utf-8')
+
+          # Allow cleartext HTTP playlists/streams if needed by IPTV providers
+          if 'android:usesCleartextTraffic' not in xml:
+              xml = xml.replace('<application', '<application android:usesCleartextTraffic="true"', 1)
+
+          # Add TV banner attribute
+          if 'android:banner=' not in xml:
+              xml = xml.replace('<application', '<application android:banner="@mipmap/tv_banner"', 1)
+
+          # Touchscreen optional for TV remotes
+          if 'android.hardware.touchscreen' not in xml:
+              xml = xml.replace(
+                  '</manifest>',
+                  '  <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+'
+                  '  <uses-feature android:name="android.software.leanback" android:required="false" />
+'
+                  '</manifest>'
+              )
+
+          # Add Leanback launcher intent-filter to MainActivity
+          leanback_filter = '''        <intent-filter>
+          <action android:name="android.intent.action.MAIN" />
+          <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent-filter>
+'''
+          if 'LEANBACK_LAUNCHER' not in xml and '</activity>' in xml:
+              xml = xml.replace('</activity>', leanback_filter + '      </activity>', 1)
+
+          manifest_path.write_text(xml, encoding='utf-8')
+
+          # Copy 320x180 TV banner into drawable/mipmap folders
+          src_banner = pathlib.Path('tv_banner.png')
+          if src_banner.exists():
+              for folder in ['android/app/src/main/res/mipmap-xhdpi', 'android/app/src/main/res/drawable-xhdpi']:
+                  dest_dir = pathlib.Path(folder)
+                  dest_dir.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(src_banner, dest_dir / 'tv_banner.png')
+          PY
+
+      - name: Build Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Salama-IPTV-Pro-SmartTV-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk

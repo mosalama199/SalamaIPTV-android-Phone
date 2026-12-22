@@ -1,0 +1,49 @@
+name: Build Android Phone APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-android-phone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies & Capacitor 6
+        run: |
+          npm ci || npm install
+          npm install --no-save @capacitor/core@6.1.2 @capacitor/cli@6.1.2 @capacitor/android@6.1.2
+
+      - name: Setup Capacitor Android
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Configure Cleartext Traffic
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          manifest_path = pathlib.Path('android/app/src/main/AndroidManifest.xml')
+          xml = manifest_path.read_text(encoding='utf-8')
+          if 'android:usesCleartextTraffic' not in xml:
+              xml = xml.replace('<application', '<application android:usesCleartextTraffic="true"', 1)
+          manifest_path.write_text(xml, encoding='utf-8')
+          PY
+
+      - name: Build Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Salama-IPTV-Pro-Phone-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
