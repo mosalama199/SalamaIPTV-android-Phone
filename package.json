@@ -1,0 +1,53 @@
+{
+  "name": "salama-iptv-pro",
+  "version": "1.0.0",
+  "description": "Salama IPTV Pro - Colorful desktop IPTV player for Windows and Linux",
+  "desktopName": "com.salama.iptvpro",
+  "main": "main.js",
+  "author": "Salama IPTV Pro",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never",
+    "dist:win": "electron-builder --win nsis --publish never",
+    "dist:linux": "electron-builder --linux AppImage deb --publish never"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.salama.iptvpro",
+    "productName": "Salama IPTV Pro",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "index.html",
+      "main.js",
+      "package.json",
+      "logo.png"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "AudioVideo",
+      "executableName": "salama-iptv-pro",
+      "syncDesktopName": true
+    }
+  }
+}

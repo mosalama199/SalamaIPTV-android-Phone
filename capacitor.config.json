@@ -1,0 +1,8 @@
+{
+  "appId": "com.salama.iptvpro",
+  "appName": "Salama IPTV Pro",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
